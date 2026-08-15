@@ -1,0 +1,144 @@
+{% extends 'roadmap/base.html' %}
+
+{% block title %}Your Career Roadmap - Smart Career Roadmap Generator{% endblock %}
+
+{% block content %}
+<!-- Results Hero -->
+<section class="page-hero">
+    <div class="page-hero-background">
+        <div class="gradient-overlay"></div>
+    </div>
+    <div class="page-hero-content">
+        <h1>Your Personalized Career Roadmap</h1>
+        <p>Your journey to success starts here</p>
+    </div>
+</section>
+
+<!-- Roadmap Results -->
+<section class="results-section">
+    <div class="container">
+        <div id="roadmapContainer" class="roadmap-container">
+            <!-- Roadmap will be dynamically inserted here -->
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const roadmapData = sessionStorage.getItem('roadmapData');
+        
+        if (!roadmapData) {
+            document.getElementById('roadmapContainer').innerHTML = `
+                <div class="no-roadmap">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <h2>No Roadmap Found</h2>
+                    <p>Please generate a roadmap first.</p>
+                    <a href="{% url 'generator' %}" class="btn btn-primary">Generate Roadmap</a>
+                </div>
+            `;
+            return;
+        }
+
+        const roadmap = JSON.parse(roadmapData);
+        const container = document.getElementById('roadmapContainer');
+
+        let html = `
+            <div class="roadmap-header">
+                <h2>Your Career Roadmap</h2>
+                ${roadmap.ai_generated ? '<div class="ai-badge"><i class="fas fa-robot"></i> AI-Generated Roadmap</div>' : ''}
+                <p class="roadmap-timeline">${roadmap.timeline}</p>
+                <p class="roadmap-estimate">Estimated Time: ${roadmap.estimated_time}</p>
+            </div>
+
+            <div class="roadmap-phases">
+        `;
+
+        roadmap.phases.forEach((phase, index) => {
+            html += `
+                <div class="phase-card" data-phase="${index + 1}">
+                    <div class="phase-header">
+                        <div class="phase-number">${index + 1}</div>
+                        <div class="phase-title-section">
+                            <h3>${phase.title}</h3>
+                            <p>${phase.description}</p>
+                        </div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="tasks-section">
+                            <h4><i class="fas fa-tasks"></i> Tasks</h4>
+                            <ul class="tasks-list">
+                                ${phase.tasks.map(task => `<li><i class="fas fa-check-circle"></i> ${task}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="milestones-section">
+                            <h4><i class="fas fa-flag-checkered"></i> Milestones</h4>
+                            <ul class="milestones-list">
+                                ${phase.milestones.map(milestone => `<li><i class="fas fa-star"></i> ${milestone}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `</div>`;
+
+        if (roadmap.recommended_skills) {
+            html += `
+                <div class="skills-section">
+                    <h2><i class="fas fa-code"></i> Recommended Skills</h2>
+                    <div class="skills-grid">
+                        ${roadmap.recommended_skills.map(skill => `
+                            <div class="skill-badge">${skill}</div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (roadmap.resources) {
+            html += `
+                <div class="resources-section">
+                    <h2><i class="fas fa-book"></i> Recommended Resources</h2>
+                    <div class="resources-grid">
+                        ${roadmap.resources.map(resource => `
+                            <div class="resource-card">
+                                <i class="fas fa-link"></i>
+                                <p>${resource}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        html += `
+            <div class="roadmap-actions">
+                <a href="{% url 'generator' %}" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i> Generate New Roadmap
+                </a>
+                <button onclick="window.print()" class="btn btn-primary">
+                    <i class="fas fa-print"></i> Print Roadmap
+                </button>
+            </div>
+        `;
+
+        container.innerHTML = html;
+
+        // Animate phases on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.phase-card').forEach(card => {
+            observer.observe(card);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends 'roadmap/base.html' %}
+
+{% block title %}Home - Smart Career Roadmap Generator{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-background">
+        <div class="gradient-overlay"></div>
+        <div class="animated-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+    </div>
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="title-line">Smart Career</span>
+            <span class="title-line highlight">Roadmap Generator</span>
+        </h1>
+        <p class="hero-subtitle">AI-powered career planning to help you achieve your professional dreams</p>
+        <div class="hero-buttons">
+            <a href="{% url 'generator' %}" class="btn btn-primary">
+                <span>Get Started</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{% url 'about' %}" class="btn btn-secondary">
+                <span>Learn More</span>
+            </a>
+        </div>
+    </div>
+    <div class="scroll-indicator">
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Why Choose Smart Career?</h2>
+            <p class="section-subtitle">Powerful features to accelerate your career growth</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>AI-Powered</h3>
+                <p>Advanced AI algorithms analyze your profile and generate personalized career roadmaps tailored to your goals.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-route"></i>
+                </div>
+                <h3>Custom Roadmaps</h3>
+                <p>Get step-by-step roadmaps with milestones, tasks, and timelines designed specifically for your career transition.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Track Progress</h3>
+                <p>Monitor your career journey with detailed progress tracking and milestone achievements.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h3>Expert Insights</h3>
+                <p>Receive recommendations for skills, resources, and opportunities based on industry trends.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Community Support</h3>
+                <p>Connect with like-minded professionals and get support throughout your career journey.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3>Time Efficient</h3>
+                <p>Save hours of research with instant, comprehensive career roadmaps generated in seconds.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">Get your personalized career roadmap in three simple steps</p>
+        </div>
+        <div class="steps-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Tell Us About Yourself</h3>
+                    <p>Share your current role, target position, skills, and career goals.</p>
+                </div>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>AI Analysis</h3>
+                    <p>Our AI analyzes your profile and creates a customized roadmap.</p>
+                </div>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Get Your Roadmap</h3>
+                    <p>Receive a detailed, actionable career roadmap with milestones and timelines.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Transform Your Career?</h2>
+            <p>Join thousands of professionals who have successfully transitioned to their dream roles</p>
+            <a href="{% url 'generator' %}" class="btn btn-primary btn-large">
+                <span>Generate Your Roadmap Now</span>
+                <i class="fas fa-rocket"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Smooth scroll for scroll indicator
+    document.querySelector('.scroll-indicator').addEventListener('click', () => {
+        document.querySelector('.features').scrollIntoView({ behavior: 'smooth' });
+    });
+</script>
+{% endblock %}

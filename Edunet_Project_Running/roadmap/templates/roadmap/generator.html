@@ -1,0 +1,237 @@
+{% extends 'roadmap/base.html' %}
+
+{% block title %}Generator - Smart Career Roadmap Generator{% endblock %}
+
+{% block content %}
+<!-- Generator Hero -->
+<section class="page-hero">
+    <div class="page-hero-background">
+        <div class="gradient-overlay"></div>
+    </div>
+    <div class="page-hero-content">
+        <h1>Generate Your Career Roadmap</h1>
+        <p>Tell us about yourself and let AI create your personalized career path</p>
+    </div>
+</section>
+
+<!-- Generator Form -->
+<section class="generator-section">
+    <div class="container">
+        <div class="generator-container">
+            <form id="roadmapForm" class="roadmap-form">
+                {% csrf_token %}
+                
+                <div class="form-step active" data-step="1">
+                    <div class="step-header">
+                        <div class="step-indicator">
+                            <span class="step-number">1</span>
+                            <span class="step-label">Personal Information</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="name">
+                            <i class="fas fa-user"></i>
+                            Full Name
+                        </label>
+                        <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="currentRole">
+                            <i class="fas fa-briefcase"></i>
+                            Current Role
+                        </label>
+                        <input type="text" id="currentRole" name="currentRole" required placeholder="e.g., Software Developer, Teacher, Sales Representative" list="careerList">
+                        <small class="form-hint">Enter your current job title or role</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="targetRole">
+                            <i class="fas fa-target"></i>
+                            Target Role
+                        </label>
+                        <input type="text" id="targetRole" name="targetRole" required placeholder="e.g., Data Scientist, Product Manager, DevOps Engineer" list="careerList">
+                        <datalist id="careerList"></datalist>
+                        <small class="form-hint">We support 15+ career paths including Technology, Business, Design, Marketing, Healthcare, and more</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="experienceYears">
+                            <i class="fas fa-calendar-alt"></i>
+                            Years of Experience
+                        </label>
+                        <input type="number" id="experienceYears" name="experienceYears" min="0" max="50" required placeholder="e.g., 3">
+                    </div>
+                </div>
+
+                <div class="form-step" data-step="2">
+                    <div class="step-header">
+                        <div class="step-indicator">
+                            <span class="step-number">2</span>
+                            <span class="step-label">Skills & Goals</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="skills">
+                            <i class="fas fa-code"></i>
+                            Current Skills
+                        </label>
+                        <textarea id="skills" name="skills" rows="5" required placeholder="List your current skills (e.g., Python, JavaScript, React, Project Management)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="goals">
+                            <i class="fas fa-flag"></i>
+                            Career Goals
+                        </label>
+                        <textarea id="goals" name="goals" rows="5" required placeholder="Describe your career goals and what you want to achieve"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-secondary" id="prevBtn" style="display: none;">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous
+                    </button>
+                    <button type="button" class="btn btn-primary" id="nextBtn">
+                        Next
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn" style="display: none;">
+                        <i class="fas fa-magic"></i>
+                        Generate Roadmap
+                    </button>
+                </div>
+            </form>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state" style="display: none;">
+                <div class="loader">
+                    <div class="loader-spinner"></div>
+                    <p>Generating your personalized roadmap...</p>
+                    <p class="loading-subtitle" id="loadingSubtitle">Our AI is analyzing your profile and creating the perfect career path for you</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load available careers for autocomplete
+    async function loadAvailableCareers() {
+        try {
+            const response = await fetch('{% url "available_careers" %}');
+            const data = await response.json();
+            if (data.success) {
+                const careerList = document.getElementById('careerList');
+                data.careers.forEach(career => {
+                    const option = document.createElement('option');
+                    option.value = career.name;
+                    option.textContent = `${career.name} (${career.category})`;
+                    careerList.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Failed to load careers:', error);
+        }
+    }
+    
+    // Load careers on page load
+    loadAvailableCareers();
+    
+    let currentStep = 1;
+    const totalSteps = 2;
+    const form = document.getElementById('roadmapForm');
+    const steps = document.querySelectorAll('.form-step');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const loadingState = document.getElementById('loadingState');
+
+    function showStep(step) {
+        steps.forEach((s, index) => {
+            s.classList.toggle('active', index + 1 === step);
+        });
+
+        prevBtn.style.display = step === 1 ? 'none' : 'inline-flex';
+        nextBtn.style.display = step === totalSteps ? 'none' : 'inline-flex';
+        submitBtn.style.display = step === totalSteps ? 'inline-flex' : 'none';
+    }
+
+    nextBtn.addEventListener('click', () => {
+        const currentStepElement = steps[currentStep - 1];
+        const inputs = currentStepElement.querySelectorAll('input[required], textarea[required]');
+        let isValid = true;
+
+        inputs.forEach(input => {
+            if (!input.value.trim()) {
+                isValid = false;
+                input.classList.add('error');
+            } else {
+                input.classList.remove('error');
+            }
+        });
+
+        if (isValid && currentStep < totalSteps) {
+            currentStep++;
+            showStep(currentStep);
+        }
+    });
+
+    prevBtn.addEventListener('click', () => {
+        if (currentStep > 1) {
+            currentStep--;
+            showStep(currentStep);
+        }
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const formData = {
+            name: document.getElementById('name').value,
+            currentRole: document.getElementById('currentRole').value,
+            targetRole: document.getElementById('targetRole').value,
+            experienceYears: document.getElementById('experienceYears').value,
+            skills: document.getElementById('skills').value,
+            goals: document.getElementById('goals').value
+        };
+
+        // Show loading state
+        form.style.display = 'none';
+        loadingState.style.display = 'block';
+        
+        // Update loading message based on AI availability
+        fetch('{% url "available_careers" %}')
+            .then(() => {
+                // Check if AI is likely available (we'll show generic message)
+                document.getElementById('loadingSubtitle').textContent = 
+                    'Analyzing your profile and creating a personalized career path...';
+            });
+
+        try {
+            const response = await fetch('{% url "generate_roadmap" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Store roadmap data in sessionStorage
+                sessionStorage.setItem('roadmapData', JSON.stringify(data.roadmap));
+                // Redirect to results page
+                window.location.href = '{% url "results" %}';
+            } else {
+                throw new Error(data.error || 'Failed to generate roadmap');
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+            form.style.display = 'block';
+            loadingState.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}
